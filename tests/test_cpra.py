@@ -14,6 +14,7 @@ from main import (
     classify_antigens,
     dataset_info,
     get_hla_columns,
+    health,
     normalize_hla_value,
     reference_data,
 )
@@ -192,6 +193,21 @@ def test_dataset_info_and_reference_data_still_expose_metadata():
     assert "A1" in info["hla_columns"]
     assert data["hla_columns"] == ["A1", "A2", "B1", "B2", "DRB1_1", "DRB1_2", "DQB1_1", "DQB1_2"]
     assert "A2" in data["observed_antigens"]
+
+
+def test_public_status_metadata_does_not_expose_database_path():
+    df = build_test_df()
+    with override_app_state(df=df, supported_antigens=SUPPORTED_ANTIGENS):
+        info = dataset_info()
+        status = health()
+
+    assert "db_path" not in info
+    assert "db_path" not in status
+    assert "database" not in status
+
+
+def test_database_reload_is_not_public_route():
+    assert not any(getattr(route, "path", None) == "/reload_db" for route in app.routes)
 
 
 def test_scenario_a_supported_only_uses_entire_database():

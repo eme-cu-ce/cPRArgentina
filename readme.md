@@ -73,7 +73,6 @@ The reference table is `data/hla_validation.csv`. An antigen may be valid even i
 - `GET /health`: basic status endpoint
 - `GET /dataset_info`: metadata about the loaded donor database
 - `GET /reference_data`: observed antigens, supported antigens, and validation alerts
-- `POST /reload_db`: reloads the database into memory
 
 ## Local execution
 
@@ -100,7 +99,7 @@ By default, the application uses `cpra.db`.
 ## Environment variables
 
 - `CPRA_DB`: name or path of the SQLite database file to load. Default: `cpra.db`
-- `CPRA_CORS_ORIGINS`: comma-separated list of allowed origins. Default: `*`
+- `CPRA_CORS_ORIGINS`: comma-separated list of explicit allowed origins for a separately hosted frontend. Default: empty (same-origin deployment; no cross-origin requests allowed)
 
 ## Donor database loading or rebuild
 
@@ -224,9 +223,7 @@ The Concept DOI `10.5281/zenodo.21893433` represents all versions and resolves t
 
 ## PythonAnywhere deployment
 
-The current production deployment uses `asgi.py` as the application entry point and `cpra.db` as the active donor database.
-
-Operational deployment notes are maintained in `pythonanywhere_runbook.txt`.
+The current production deployment uses `asgi.py` as the application entry point and `cpra.db` as the active donor database. The database is loaded locally by the deployment environment and is not distributed in this repository.
 
 ## Research-use disclaimer
 

@@ -21,7 +21,7 @@ FRONTEND_PATH = os.path.join(BASE_DIR, "frontend", "index.html")
 VALIDATION_TABLE_PATH = os.path.join(BASE_DIR, "data", "hla_validation.csv")
 CORS_ORIGINS = [
     origin.strip()
-    for origin in os.getenv("CPRA_CORS_ORIGINS", "*").split(",")
+    for origin in os.getenv("CPRA_CORS_ORIGINS", "").split(",")
     if origin.strip()
 ]
 VALID_ABO_GROUPS = {"A", "B", "AB", "O"}
@@ -314,9 +314,9 @@ app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -447,21 +447,11 @@ def calc_cpra(data: InputData):
     }
 
 
-# =========================
-# Endpoint recarga en caliente
-# =========================
-@app.post("/reload_db")
-def reload_db():
-    load_data_from_db(app)
-    return {"status": "Base recargada correctamente"}
-
-
 @app.get("/health")
 def health():
     hla_alerts = getattr(app.state, "hla_alerts", {})
     return {
         "status": "ok",
-        "database": os.path.basename(getattr(app.state, "db_path", DB_PATH)),
         "total_donors": getattr(app.state, "total_donors", 0),
         "hla_warning_count": len(hla_alerts.get("warnings", [])),
     }
@@ -476,7 +466,6 @@ def dataset_info():
     return {
         "total_donors": getattr(app.state, "total_donors", 0),
         "last_update": getattr(app.state, "last_update", "N/A"),
-        "db_path": getattr(app.state, "db_path", DB_PATH),
         "hla_columns": getattr(app.state, "hla_columns", []),
         "valid_antigen_count": len(getattr(app.state, "observed_antigens", set())),
         "supported_antigen_count": len(getattr(app.state, "supported_antigens", set())),
