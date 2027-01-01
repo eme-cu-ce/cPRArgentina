@@ -526,6 +526,64 @@
         max-width: none;
       }
     }
+
+    /* Keep intrinsic content widths within the available mobile viewport. */
+    .layout > *, .grid > *, .field-stack, .resultado-principal,
+    .resultado-meta, .result-box, .hero > * {
+      min-width: 0;
+    }
+
+    .result-box, .modal {
+      overflow-wrap: anywhere;
+    }
+
+    .modal {
+      max-height: calc(100vh - 36px);
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+    }
+
+    .close-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .shell { width: calc(100% - 20px); overflow: visible; }
+      .action-note { white-space: normal; }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: calc(100% - 16px);
+        margin: 8px auto;
+        padding: 10px;
+        border-radius: 18px;
+      }
+      .hero { gap: 12px; }
+      .hero h1 { font-size: clamp(1.65rem, 8vw, 2rem); }
+      .hero-actions .ghost-button { width: auto; }
+      .layout, .grid { gap: 12px; }
+      .panel { padding: 14px; border-radius: 16px; }
+      .abo-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .abo-toggle-group { margin-left: 0; width: 100%; justify-content: space-between; }
+      .switch-label { white-space: normal; }
+      .abo-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .abo-options label { padding: 10px 2px; min-height: 44px; }
+      .ghost-button, .solid-button { min-height: 44px; }
+      .actions { align-items: stretch; gap: 10px; margin-top: 0; }
+      .action-note { white-space: normal; }
+      .result-box { min-height: 0; padding: 14px; }
+      .resultado-numero { font-size: clamp(2.2rem, 12vw, 3.2rem); }
+      .modal-backdrop { padding: 12px; }
+      .modal { padding: 16px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+    }
+
+    @media (max-width: 320px) {
+      .abo-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
   </style>
 </head>
 
@@ -588,7 +646,7 @@
       <section class="panel result-card">
         <div>
           <h2>Resultado</h2>
-          <div class="result-box" id="resultado">
+          <div class="result-box" id="resultado" aria-live="polite" aria-atomic="true">
             <div class="placeholder">
               Ingrese los antígenos no deseados para ver el resultado.
             </div>
@@ -607,7 +665,7 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title" onclick="event.stopPropagation()">
       <div class="modal-head">
         <h3 id="help-title">¿Cómo usar la calculadora?</h3>
-        <button class="close-button" type="button" onclick="cerrarAyuda()">&times;</button>
+        <button class="close-button" aria-label="Cerrar ayuda" type="button" onclick="cerrarAyuda()">&times;</button>
       </div>
       <p><strong>1.</strong> Ingrese los antígenos HLA no deseados separados por espacio o coma.</p>
       <p><strong>2.</strong> Seleccione el grupo sanguíneo.</p>
@@ -670,7 +728,7 @@
           "<span>" + data.N_donors + " de " + data.total_donors + "</span>" +
           "<span class='info-mark'>ⓘ</span>" +
           "</div>" +
-          "<div class='resultado-note resultado-note-dq'>Al incluir antígenos DQ, el cálculo se restringe a donantes con<br>tipificación completa para HLA-A, HLA-B, HLA-DR y HLA-DQ.</div>" +
+          "<div class='resultado-note resultado-note-dq'>Al incluir antígenos DQ, el cálculo se restringe a donantes con tipificación completa para HLA-A, HLA-B, HLA-DR y HLA-DQ.</div>" +
           "</div>"
         );
       }
